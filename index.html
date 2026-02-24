@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🕯️ A DARK ROOM · ruang gelap</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 16px;
+            touch-action: manipulation;
+        }
+        .game-container {
+            background: #1a1a1a;
+            padding: 30px 25px 35px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 200, 100, 0.1), inset 0 0 20px #2d2d2d;
+            border: 1px solid #3d3d3d;
+            max-width: 650px;
+            width: 100%;
+        }
+        .dark-panel {
+            background: #0f0f0f;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: inset 0 0 30px #000000;
+            border: 1px solid #2a2a2a;
+        }
+        h1 {
+            margin: 0 0 15px 0;
+            font-weight: 400;
+            font-size: 2.2rem;
+            text-align: center;
+            color: #d4a76a;
+            text-shadow: 0 0 10px #ffae6a;
+            letter-spacing: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        .room-desc {
+            background: #0c0c0c;
+            border-left: 4px solid #b87c3a;
+            padding: 20px;
+            margin-bottom: 25px;
+            color: #bcbcbc;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            border-radius: 0 12px 12px 0;
+            box-shadow: inset 0 0 20px #030303;
+            min-height: 100px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-item {
+            background: #141414;
+            border: 1px solid #3d3d3d;
+            border-radius: 12px;
+            padding: 12px 15px;
+            color: #d8d8d8;
+            font-size: 1.2rem;
+            box-shadow: inset 0 2px 5px #000000;
+        }
+        .stat-label {
+            color: #b87c3a;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #f0e6d2;
+        }
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 25px 0 15px;
+        }
+        .action-btn {
+            background: #1e1e1e;
+            border: 1px solid #4a4a4a;
+            padding: 18px 20px;
+            font-size: 1.3rem;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #d4a76a;
+            border-radius: 40px 8px 40px 8px;
+            box-shadow: 0 5px 0 #0a0a0a, 0 8px 15px black;
+            cursor: pointer;
+            transition: 0.07s;
+            text-align: left;
+            letter-spacing: 1px;
+        }
+        .action-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #0a0a0a, 0 5px 10px black;
+        }
+        .action-btn.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+            border-color: #2a2a2a;
+            color: #666;
+        }
+        .inventory-section {
+            background: #0f0f0f;
+            border: 1px solid #3d3d3d;
+            border-radius: 16px;
+            padding: 18px;
+            margin: 20px 0;
+        }
+        .inventory-title {
+            color: #b87c3a;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+        .inventory-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .item {
+            background: #1d1d1d;
+            border: 1px solid #4f4f4f;
+            border-radius: 20px 4px 20px 4px;
+            padding: 10px 18px;
+            color: #e0c9a8;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .item-count {
+            background: #b87c3a;
+            color: #0a0a0a;
+            border-radius: 20px;
+            padding: 2px 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        .log-panel {
+            background: #0c0c0c;
+            border: 1px solid #2f2f2f;
+            border-radius: 12px;
+            padding: 15px;
+            color: #a5a5a5;
+            font-size: 1rem;
+            max-height: 120px;
+            overflow-y: auto;
+            margin-top: 20px;
+            font-style: italic;
+        }
+        .log-entry {
+            margin: 5px 0;
+            border-left: 2px solid #b87c3a;
+            padding-left: 12px;
+        }
+        .reset-btn {
+            background: #2a2a2a;
+            border: 1px solid #5a5a5a;
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            color: #c0c0c0;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            font-family: 'Courier New', monospace;
+        }
+        .reset-btn:active {
+            background: #1a1a1a;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="dark-panel">
+        <h1>🕯️ A DARK ROOM</h1>
+
+        <!-- Deskripsi ruangan -->
+        <div class="room-desc" id="roomDescription">
+            Gelap. Hanya suara nafasmu. Kamu terbangun di ruangan asing...
+        </div>
+
+        <!-- Statistik utama -->
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-label">🔥 API</div>
+                <div class="stat-value" id="fireStat">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">🌡️ SUHU</div>
+                <div class="stat-value" id="tempStat">Dingin</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">📦 KAYU</div>
+                <div class="stat-value" id="woodStat">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">⛓️ BESI</div>
+                <div class="stat-value" id="ironStat">0</div>
+            </div>
+        </div>
+
+        <!-- Tombol aksi utama -->
+        <div class="action-buttons" id="actionButtons">
+            <button class="action-btn" id="gatherWoodBtn">🌲 Kumpulkan Kayu</button>
+            <button class="action-btn" id="lightFireBtn">🔥 Nyalakan Api</button>
+            <button class="action-btn" id="searchIronBtn">⛏️ Cari Besi</button>
+            <button class="action-btn" id="buildShelterBtn">🏠 Bangun Tempat Berteduh</button>
+            <button class="action-btn" id="exploreBtn">🗺️ Jelajah Hutan</button>
+        </div>
+
+        <!-- Inventory / Sumber daya -->
+        <div class="inventory-section">
+            <div class="inventory-title">📦 PERSEDIAAN</div>
+            <div class="inventory-items" id="inventoryItems">
+                <div class="item">Kayu <span class="item-count" id="woodCount">0</span></div>
+                <div class="item">Besi <span class="item-count" id="ironCount">0</span></div>
+                <div class="item">Makanan <span class="item-count" id="foodCount">0</span></div>
+                <div class="item">Kulit <span class="item-count" id="hideCount">0</span></div>
+            </div>
+        </div>
+
+        <!-- Log kejadian -->
+        <div class="log-panel" id="logPanel">
+            <div class="log-entry">🔦 Kamu terbangun di ruangan gelap...</div>
+        </div>
+
+        <!-- Tombol reset -->
+        <button class="reset-btn" id="resetBtn">🔄 Mulai Petualangan Baru</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== STATE GAME ==========
+        let state = {
+            fireLit: false,
+            fireLevel: 0, // 0=mati, 1=menyala, 2=besar
+            temperature: 'Dingin',
+            wood: 0,
+            iron: 0,
+            food: 5,
+            hide: 0,
+            shelterBuilt: false,
+            explored: false,
+            day: 1,
+            exploredLevel: 0, // 0=belum, 1=sudah explore sekali, 2=lebih dalam
+            hasKnife: false,
+            hasAxe: false
+        };
+
+        // Log messages
+        let logMessages = ['🔦 Kamu terbangun di ruangan gelap...'];
+
+        // DOM elements
+        const roomDesc = document.getElementById('roomDescription');
+        const fireStat = document.getElementById('fireStat');
+        const tempStat = document.getElementById('tempStat');
+        const woodStat = document.getElementById('woodStat');
+        const ironStat = document.getElementById('ironStat');
+        const woodCount = document.getElementById('woodCount');
+        const ironCount = document.getElementById('ironCount');
+        const foodCount = document.getElementById('foodCount');
+        const hideCount = document.getElementById('hideCount');
+        const logPanel = document.getElementById('logPanel');
+
+        // Buttons
+        const gatherWoodBtn = document.getElementById('gatherWoodBtn');
+        const lightFireBtn = document.getElementById('lightFireBtn');
+        const searchIronBtn = document.getElementById('searchIronBtn');
+        const buildShelterBtn = document.getElementById('buildShelterBtn');
+        const exploreBtn = document.getElementById('exploreBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // ========== UPDATE UI ==========
+        function updateUI() {
+            // Update stats
+            fireStat.innerText = state.fireLit ? (state.fireLevel === 1 ? 'Menyala' : 'Menyala+') : 'Mati';
+            tempStat.innerText = state.temperature;
+            woodStat.innerText = state.wood;
+            ironStat.innerText = state.iron;
+
+            // Update inventory
+            woodCount.innerText = state.wood;
+            ironCount.innerText = state.iron;
+            foodCount.innerText = state.food;
+            hideCount.innerText = state.hide;
+
+            // Update deskripsi ruangan
+            updateRoomDescription();
+
+            // Update tombol (enable/disable)
+            updateButtons();
+
+            // Update log panel
+            renderLog();
+        }
+
+        function updateRoomDescription() {
+            let desc = '';
+            if (!state.fireLit) {
+                desc = 'Gelap gulita. Kamu hampir tidak bisa melihat apapun. Dingin menusuk tulang. ';
+            } else {
+                desc = 'Api unggun menyala, memberikan kehangatan dan cahaya. ';
+            }
+
+            if (state.shelterBuilt) {
+                desc += 'Kamu memiliki tempat berteduh sederhana. ';
+            }
+
+            if (state.explored) {
+                desc += 'Di luar, hutan luas terbentang. Kamu sudah menjelajahi sebagian. ';
+            } else {
+                desc += 'Di luar jendela, hanya kegelapan dan suara angin. ';
+            }
+
+            if (state.hasKnife) desc += 'Sebuah pisau terselip di pinggangmu. ';
+            if (state.hasAxe) desc += 'Kapak besi menemani perjalananmu. ';
+
+            desc += `Hari ke-${state.day}.`;
+            roomDesc.innerText = desc;
+        }
+
+        function updateButtons() {
+            // Logic untuk enable/disable tombol berdasarkan state
+            // Contoh: tidak bisa nyalakan api jika tidak punya kayu atau api sudah menyala
+            if (state.fireLit) {
+                lightFireBtn.classList.add('disabled');
+            } else {
+                lightFireBtn.classList.remove('disabled');
+            }
+
+            // Cek kondisi untuk tombol lain
+            // (disable tidak mutlak, tapi kita kasih saran)
+        }
+
+        // ========== LOG ==========
+        function addLog(message) {
+            logMessages.unshift(message);
+            if (logMessages.length > 5) logMessages.pop();
+            renderLog();
+        }
+
+        function renderLog() {
+            logPanel.innerHTML = '';
+            logMessages.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = 'log-entry';
+                div.innerText = msg;
+                logPanel.appendChild(div);
+            });
+        }
+
+        // ========== AKSI ==========
+        function gatherWood() {
+            if (!state.fireLit && state.day > 1 && Math.random() < 0.3) {
+                // Risiko dalam gelap
+                addLog('🌲 Dalam gelap, kamu tersandung dan tidak mendapatkan kayu.');
+                return;
+            }
+
+            const gained = Math.floor(Math.random() * 3) + 2; // 2-4 kayu
+            state.wood += gained;
+            state.day++;
+            addLog(`🌲 Kamu mengumpulkan ${gained} kayu.`);
+            checkTemperature();
+            updateUI();
+        }
+
+        function lightFire() {
+            if (state.fireLit) {
+                addLog('🔥 Api sudah menyala.');
+                return;
+            }
+            if (state.wood < 3) {
+                addLog('🔥 Kayu tidak cukup (butuh 3).');
+                return;
+            }
+
+            state.wood -= 3;
+            state.fireLit = true;
+            state.fireLevel = 1;
+            state.temperature = 'Hangat';
+            addLog('🔥 Kamu menyalakan api. Ruangan menjadi hangat.');
+            updateUI();
+        }
+
+        function searchIron() {
+            if (!state.fireLit) {
+                addLog('⛏️ Terlalu gelap untuk mencari besi. Nyalakan api dulu.');
+                return;
+            }
+
+            const chance = Math.random();
+            if (chance < 0.4) {
+                const gained = Math.floor(Math.random() * 2) + 1;
+                state.iron += gained;
+                addLog(`⛏️ Kamu menemukan ${gained} besi.`);
+            } else {
+                addLog('⛏️ Tidak menemukan besi hari ini.');
+            }
+            state.day++;
+            updateUI();
+        }
+
+        function buildShelter() {
+            if (state.shelterBuilt) {
+                addLog('🏠 Tempat berteduh sudah ada.');
+                return;
+            }
+            if (state.wood < 10 || state.iron < 3) {
+                addLog('🏠 Butuh 10 kayu dan 3 besi untuk membangun tempat berteduh.');
+                return;
+            }
+
+            state.wood -= 10;
+            state.iron -= 3;
+            state.shelterBuilt = true;
+            addLog('🏠 Kamu membangun tempat berteduh! Sekarang lebih aman.');
+            updateUI();
+        }
+
+        function explore() {
+            if (!state.fireLit) {
+                addLog('🗺️ Terlalu gelap untuk menjelajah. Nyalakan api.');
+                return;
+            }
+
+            if (!state.shelterBuilt) {
+                addLog('🗺️ Kamu pergi ke hutan, tetapi merasa tidak aman tanpa tempat berteduh.');
+                // Tetap bisa explore tapi resiko
+            }
+
+            const exploreResult = Math.random();
+            state.day += 2; // explore butuh waktu
+
+            if (exploreResult < 0.3) {
+                // Temukan makanan
+                const foodFound = Math.floor(Math.random() * 5) + 3;
+                state.food += foodFound;
+                addLog(`🗺️ Kamu menemukan ${foodFound} makanan di hutan.`);
+            } else if (exploreResult < 0.6) {
+                // Temukan hewan/kulit
+                const hideFound = Math.floor(Math.random() * 3) + 1;
+                state.hide += hideFound;
+                addLog(`🗺️ Kamu berburu dan mendapatkan ${hideFound} kulit.`);
+            } else if (exploreResult < 0.8) {
+                // Temukan kayu
+                const woodFound = Math.floor(Math.random() * 6) + 4;
+                state.wood += woodFound;
+                addLog(`🗺️ Kamu menemukan tumpukan kayu: +${woodFound}.`);
+            } else {
+                // Bahaya!
+                const damage = Math.floor(Math.random() * 3) + 1;
+                state.food = Math.max(0, state.food - damage);
+                addLog(`🗺️ Kamu diserang binatang! Kehilangan ${damage} makanan.`);
+            }
+
+            if (!state.explored) {
+                state.explored = true;
+                addLog('🗺️ Kamu sekarang sudah mengenal hutan di sekitar.');
+            }
+
+            // Chance menemukan pisau atau kapak
+            if (!state.hasKnife && Math.random() < 0.2) {
+                state.hasKnife = true;
+                addLog('🗡️ Kamu menemukan pisau karatan!');
+            }
+            if (!state.hasAxe && state.hasKnife && Math.random() < 0.15) {
+                state.hasAxe = true;
+                addLog('🪓 Kamu menemukan kapak besi!');
+            }
+
+            checkTemperature();
+            updateUI();
+        }
+
+        function checkTemperature() {
+            // Suhu turun jika tidak ada api
+            if (!state.fireLit) {
+                state.temperature = 'Dingin';
+                if (state.day % 3 === 0 && state.food > 0) {
+                    state.food--;
+                    addLog('❄️ Kedinginan, kamu makan lebih banyak untuk bertahan.');
+                }
+            } else {
+                state.temperature = 'Hangat';
+            }
+
+            // Cek game over
+            if (state.food <= 0) {
+                addLog('💀 Kelaparan... kamu tidak kuat lagi...');
+                gameOver();
+            }
+        }
+
+        function gameOver() {
+            addLog('💀 GAME OVER. Tekan reset untuk memulai lagi.');
+            // Disable semua tombol
+            document.querySelectorAll('.action-btn').forEach(btn => {
+                btn.classList.add('disabled');
+            });
+        }
+
+        // ========== RESET ==========
+        function resetGame() {
+            state = {
+                fireLit: false,
+                fireLevel: 0,
+                temperature: 'Dingin',
+                wood: 0,
+                iron: 0,
+                food: 5,
+                hide: 0,
+                shelterBuilt: false,
+                explored: false,
+                day: 1,
+                exploredLevel: 0,
+                hasKnife: false,
+                hasAxe: false
+            };
+            logMessages = ['🔦 Kamu terbangun di ruangan gelap...'];
+            
+            document.querySelectorAll('.action-btn').forEach(btn => {
+                btn.classList.remove('disabled');
+            });
+
+            updateUI();
+            addLog('✨ Petualangan baru dimulai...');
+        }
+
+        // ========== EVENT LISTENERS ==========
+        gatherWoodBtn.addEventListener('click', gatherWood);
+        lightFireBtn.addEventListener('click', lightFire);
+        searchIronBtn.addEventListener('click', searchIron);
+        buildShelterBtn.addEventListener('click', buildShelter);
+        exploreBtn.addEventListener('click', explore);
+        resetBtn.addEventListener('click', resetGame);
+
+        // Initial UI
+        updateUI();
+
+        // Loop untuk efek waktu (setiap menit dalam game?)
+        setInterval(() => {
+            if (state.fireLit && state.wood > 0) {
+                // Api mengkonsumsi kayu perlahan
+                if (Math.random() < 0.3) {
+                    state.wood = Math.max(0, state.wood - 1);
+                    if (state.wood === 0) {
+                        state.fireLit = false;
+                        addLog('🔥 Api padam karena kehabisan kayu.');
+                    }
+                    updateUI();
+                }
+            }
+        }, 15000); // setiap 15 detik
+    })();
+</script>
+</body>
+</html>
